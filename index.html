@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>羽毛球对战策略生成器 | 豆包对话接续版</title>
+    <style>
+        :root {
+            --primary-color: #1e3a8a;
+            --accent-color: #2563eb;
+            --light-accent: #dbeafe;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-secondary: #64748b;
+            --success-color: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--primary-color);
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: var(--card-bg);
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 28px;
+            margin-bottom: 12px;
+            color: var(--primary-color);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+            font-size: 14px;
+        }
+
+        .input-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        select {
+            padding: 14px 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            background-color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px var(--light-accent);
+        }
+
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 16px;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background-color: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            width: 100%;
+            padding: 16px;
+            background-color: white;
+            color: var(--accent-color);
+            border: 2px solid var(--accent-color);
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--light-accent);
+            transform: translateY(-2px);
+        }
+
+        .result-area {
+            margin-bottom: 40px;
+            display: none;
+        }
+
+        .strategy-card {
+            background-color: var(--bg-color);
+            border-left: 6px solid var(--accent-color);
+            padding: 24px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .strategy-title {
+            font-weight: 700;
+            font-size: 20px;
+            margin-bottom: 12px;
+            color: var(--primary-color);
+        }
+
+        .strategy-summary {
+            color: var(--text-secondary);
+            font-style: italic;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .strategy-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .strategy-list li {
+            margin-bottom: 12px;
+            padding-left: 24px;
+            position: relative;
+            line-height: 1.7;
+        }
+
+        .strategy-list li::before {
+            content: "▸";
+            color: var(--accent-color);
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+
+        .tag-group {
+            margin-bottom: 16px;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 4px 10px;
+            background-color: var(--light-accent);
+            color: var(--accent-color);
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+
+        /* 豆包对话接续模块 */
+        .chat-section {
+            border-top: 2px dashed #e2e8f0;
+            padding-top: 32px;
+            margin-top: 20px;
+        }
+
+        .chat-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .prompt-box {
+            background-color: #f1f5f9;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .prompt-label {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+        }
+
+        .prompt-content {
+            background-color: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 12px;
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--primary-color);
+            white-space: pre-wrap;
+            word-break: break-all;
+            max-height: 200px;
+            overflow-y: auto;
+            margin-bottom: 12px;
+        }
+
+        .custom-question {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 15px;
+            margin-bottom: 16px;
+            resize: vertical;
+            min-height: 60px;
+            font-family: inherit;
+        }
+
+        .custom-question:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px var(--light-accent);
+        }
+
+        .chat-btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .btn-small {
+            padding: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .btn-copy {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .btn-copy:hover {
+            background-color: #059669;
+        }
+
+        .btn-open {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-open:hover {
+            background-color: #1d4ed8;
+        }
+
+        .btn-refresh {
+            background-color: white;
+            color: var(--accent-color);
+            border: 2px solid var(--accent-color);
+        }
+
+        .btn-refresh:hover {
+            background-color: var(--light-accent);
+        }
+
+        .chat-iframe {
+            width: 100%;
+            height: 600px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+        }
+
+        .tips {
+            font-size: 13px;
+            color: var(--text-secondary);
+            text-align: center;
+            margin-top: 12px;
+        }
+
+        .copy-tip {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: var(--success-color);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            font-weight: 600;
+            z-index: 999;
+            display: none;
+            animation: fadeInOut 2s ease;
+        }
+
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translateY(-10px); }
+            10% { opacity: 1; transform: translateY(0); }
+            90% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-10px); }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            h1 {
+                font-size: 22px;
+            }
+            .input-section, .btn-group, .chat-btn-group {
+                grid-template-columns: 1fr;
+            }
+            .chat-iframe {
+                height: 500px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="copy-tip" id="copyTip">✅ 复制成功！可直接粘贴到豆包对话框</div>
+
+    <div class="container">
+        <h1>🏸 羽毛球对战策略生成器</h1>
+        <p class="subtitle">选择你与对手的打法，一键生成专业对战策略 | 支持豆包对话接续追问细节</p>
+        
+        <!-- 打法选择区域 -->
+        <div class="input-section">
+            <div class="form-group">
+                <label for="selfStyle">你的打法特点：</label>
+                <select id="selfStyle">
+                    <option value="" disabled selected>请选择你的打法风格...</option>
+                    <option value="offensive">进攻型 (杀球凶猛，下压为主，连续进攻能力强)</option>
+                    <option value="defensive">防守型 (韧性极强，多拍相持，接杀能力突出)</option>
+                    <option value="all-round">全面型 (技术均衡无短板，攻防一体，适配性强)</option>
+                    <option value="net-play">网前型 (手感细腻，控网抢攻，搓放勾对角精准)</option>
+                    <option value="speed">速度型 (步法启动快，连贯强，主打拉吊突击)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="opponentStyle">对手的打法特点：</label>
+                <select id="opponentStyle">
+                    <option value="" disabled selected>请选择对手的打法风格...</option>
+                    <option value="offensive">进攻型 (杀球凶猛，下压为主，连续进攻能力强)</option>
+                    <option value="defensive">防守型 (韧性极强，多拍相持，接杀能力突出)</option>
+                    <option value="all-round">全面型 (技术均衡无短板，攻防一体，适配性强)</option>
+                    <option value="net-play">网前型 (手感细腻，控网抢攻，搓放勾对角精准)</option>
+                    <option value="speed">速度型 (步法启动快，连贯强，主打拉吊突击)</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- 按钮组 -->
+        <div class="btn-group">
+            <button class="btn-primary" onclick="generateStrategy()">生成专属对战策略</button>
+            <button class="btn-secondary" onclick="resetAll()">重置所有选项</button>
+        </div>
+
+        <!-- 策略生成结果区域 -->
+        <div class="result-area" id="resultArea"></div>
+
+        <!-- 豆包对话接续区域 -->
+        <div class="chat-section" id="chatSection" style="display: none;">
+            <h2 class="chat-title">💬 豆包接续对话</h2>
+            <p class="tips">基于生成的策略，可直接复制Prompt到豆包追问细节、定制训练方案、临场调整技巧</p>
+            
+            <!-- 自定义提问输入框 -->
+            <textarea class="custom-question" id="customQuestion" placeholder="输入你想追问的问题，比如：这个对阵的发球细节怎么优化？针对这个打法的日常训练计划？遇到对手变线怎么调整？"></textarea>
+            
+            <!-- Prompt生成区域 -->
+            <div class="prompt-box">
+                <div class="prompt-label">接续对话Prompt（自动生成）</div>
+                <div class="prompt-content" id="promptContent"></div>
+                <div class="chat-btn-group">
+                    <button class="btn-small btn-copy" onclick="copyPrompt()">一键复制Prompt</button>
+                    <button class="btn-small btn-refresh" onclick="generatePrompt()">重新生成Prompt</button>
+                    <button class="btn-small btn-open" onclick="openDoubao()">新窗口打开豆包</button>
+                </div>
+            </div>
+
+            <!-- 豆包网页嵌入 -->
+            <h3 class="prompt-label">网页内直接对话豆包</h3>
+            <iframe class="chat-iframe" src="https://www.doubao.com/chat/" title="豆包AI对话" sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe>
+            <p class="tips">提示：因浏览器跨域安全限制，无法自动填充内容，复制上方Prompt后粘贴到对话框即可提问</p>
+        </div>
+    </div>
+
+<script>
+    // 完整打法名称映射
+    const styleNameMap = {
+        'offensive': '进攻型',
+        'defensive': '防守型',
+        'all-round': '全面型',
+        'net-play': '网前型',
+        'speed': '速度型'
+    };
+
+    // 完整25种对阵策略库（全覆盖5×5打法组合）
+    const fullStrategies = {
+        // 进攻型选手对阵全类型对手
+        offensive: {
+            offensive: {
+                title: "进攻对攻：压制为王，减少失误",
+                summary: "核心逻辑是比拼进攻质量与防守稳定性，谁能先限制对手的进攻机会，谁就能掌握主动权",
+                tags: ["对攻战", "限制下压", "防守反击", "气势压制"],
+                points: [
+                    "【发球与接发】优先发网前1、5号区小球，限制对手第一拍直接起跳下压；接发时多推对手两腰底线，结合偷发后场平高球打乱对手节奏，避免给对手半场起球机会",
+                    "【战术节奏】拒绝盲目重杀，多采用杀吊结合、杀直线吊斜线的组合，先通过四方拉吊调动对手重心，待对手回球半场或不到位时，再发动致命重杀",
+                    "【技术重点】对手杀球时，优先采用挡直线网前+抽对角底线的接杀方式，利用对手杀球后的回位空档打反击；重点练习连贯杀，保证杀一拍后的上网跟进速度",
+                    "【避坑要点】不要和对手比拼一拍重杀的威力，避免连续重杀导致体能快速崩盘；不要给对手正手位舒服的半场高球，多追身杀、边线杀",
+                    "【心理与体能】保持进攻气势，即使被对手防住也不急躁；前两局合理分配体能，多打变速突击，避免全程全力重杀，关键分优先保证落点精准而非发力"
+                ]
+            },
+            defensive: {
+                title: "攻坚消耗战：撕破防守铁壁",
+                summary: "核心逻辑是用精准落点调动+耐心多拍结合，磨掉对手的防守耐心，避免陷入对手擅长的多拍防守相持",
+                tags: ["拉吊调动", "杀吊结合", "体能分配", "耐心攻坚"],
+                points: [
+                    "【发球与接发】多发网前小球结合追身发球，接发时多搓网前、勾对角，迫使对手起高球，不给对手舒服的平抽挡反击机会",
+                    "【战术节奏】先通过精准的四方球拉吊，将对手彻底调动开，不要急于杀球；多打30拍以上的多拍相持，消耗对手的体能和耐心",
+                    "【技术重点】杀球优先杀落点而非力量，多杀边线、追身、两腰位置，少杀中路重杀；杀一拍后立即吊网前或劈吊对角，打乱对手的防守节奏",
+                    "【避坑要点】不要盲目连续重杀，避免被对手挡网前形成被动；不要给对手舒服的底线高远球，多打平高球结合劈吊，压缩对手的防守准备时间",
+                    "【心理与体能】保持耐心，即使多拍后没得分也不急躁；重点保证每一拍的回球质量，用落点变化而非纯力量突破对手防守"
+                ]
+            },
+            all_round: {
+                title: "均衡破局战：放大进攻优势",
+                summary: "核心逻辑是避开对手的全面均衡优势，主动把比赛带入自己擅长的进攻节奏，用强进攻压制对手的适配性",
+                tags: ["节奏压制", "主动变速", "放大优势", "限制调整"],
+                points: [
+                    "【发球与接发】发球多变，网前小球、平快球、偷后场结合使用，不让对手摸清发球规律；接发时主动推压、抢网，从第一拍就建立进攻主动权",
+                    "【战术节奏】主动加快比赛节奏，减少多拍底线相持，多采用发球后第三拍直接突击、网前抢搓后立即下压的战术，不给对手调整打法的时间",
+                    "【技术重点】重点练习半场突击杀、劈杀对角，用落点变化撕开对手的全面防守；接杀时多抽挡反击，快速从防守转为进攻，避免陷入对手的节奏",
+                    "【避坑要点】不要和对手打四平八稳的拉吊相持，会放大对手的全面优势；不要频繁变线导致自身失误增多，优先保证进攻的连贯性",
+                    "【心理与体能】保持进攻的侵略性，即使失误也不改变主动进攻的核心思路；关键分敢于出手突击，不要保守回球给对手反击机会"
+                ]
+            },
+            net_play: {
+                title: "高空压制战：锁死网前优势",
+                summary: "核心逻辑是把球打高打远，不让对手在网前做文章，用后场进攻优势压制对手的网前特长",
+                tags: ["起高限制", "后场压制", "避免网前缠斗", "下压控网"],
+                points: [
+                    "【发球与接发】优先发高远球、平高球到对手底线，接发时果断挑又高又远的底线高球，不给对手扑球、搓网的机会，从发球阶段就避开对手的网前优势",
+                    "【战术节奏】全程保持下压为主的节奏，只要对手起高球就坚决进攻，进攻后立即上网封网，不给对手回放网前的机会；尽量少和对手在网前搓放缠斗",
+                    "【技术重点】重点练习底线高远球、平高球的精准度，保证回球能到底线死角；杀球优先杀边线，配合劈吊网前，迫使对手被动起球；平抽挡时主动加快速度压下去",
+                    "【避坑要点】不要轻易放网前小球，会给对手发挥网前手感的机会；不要挑半场高球，避免被对手半场突击；网前对峙时不要犹豫，要么挑高要么直接扑压",
+                    "【心理与体能】保持坚定的起高压制思路，即使网前失误也不轻易和对手拼网前；用连续进攻给对手心理施压，让对手始终处于被动防守状态"
+                ]
+            },
+            speed: {
+                title: "速度对攻战：降速+重杀压制",
+                summary: "核心逻辑是打乱对手的快速连贯节奏，用重杀和大角度落点限制对手的启动速度，避免陷入对手擅长的快节奏拉吊",
+                tags: ["降节奏", "大角度调动", "重杀压制", "限制连贯"],
+                points: [
+                    "【发球与接发】多发高弧度网前小球，减慢球的下落速度，打乱对手的快节奏启动；接发时多推两腰底线，结合劈吊对角，不给对手平抽快挡的机会",
+                    "【战术节奏】主动控制比赛节奏，快慢结合，多拍拉吊后突然变速突击，用重杀打破对手的快速移动节奏；避免和对手打快速平抽挡多拍",
+                    "【技术重点】重点练习大角度杀球、劈杀对角，用大范围落点调动限制对手的步法优势；接杀时多挡远网，不给对手上网连贯进攻的机会",
+                    "【避坑要点】不要跟着对手的快节奏走，会放大对手的速度优势；不要回球不到位，给对手突击的机会；避免连续打小角度回球，给对手连贯启动的空间",
+                    "【心理与体能】保持节奏的主动权，即使被对手突击得分也不慌乱；用精准的落点和重杀给对手施压，让对手始终处于大范围跑动中消耗体能"
+                ]
+            }
+        },
+        // 防守型选手对阵全类型对手
+        defensive: {
+            offensive: {
+                title: "以柔克刚：防守反击磨垮进攻",
+                summary: "核心逻辑是接住对手的进攻，用高质量防守消耗对手的体能和信心，抓住对手进攻后的空档打反击",
+                tags: ["接杀防守", "消耗战术", "防守反击", "心理压制"],
+                points: [
+                    "【发球与接发】多发高远球到底线，让对手在最远的距离启动进攻，降低其杀球威胁；接发时多挑高弧度底线高球，不给对手半场突击的机会",
+                    "【战术节奏】主动把比赛带入多拍相持，用高质量的底线高远球、接杀挡网消耗对手，对手杀球质量越高，越要把球回得贴网、到位，磨掉对手的进攻信心",
+                    "【技术重点】重点练习接杀技术，优先挡直线贴网、抽对角底线，减少接杀失误；底线高远球必须保证到位，不给对手半场进攻的机会；抓住对手杀球后的回位空档打反击",
+                    "【避坑要点】不要在被动情况下强行反击，导致失误增多；不要挑半场高球，给对手舒服的杀球机会；不要轻易放网，避免被对手扑网",
+                    "【心理与体能】保持耐心和冷静，即使被连续杀球得分也不慌乱；你接住的每一拍杀球，都是在给对手心理施压，对手进攻失误越多，你的优势就越大"
+                ]
+            },
+            defensive: {
+                title: "耐力拉锯战：细节定胜负",
+                summary: "核心逻辑是比拼底线相持的稳定性和变线能力，用极小的失误率和突然的变速打破平衡，比对手多一拍就是胜利",
+                tags: ["多拍相持", "底线控制", "变线突击", "失误控制"],
+                points: [
+                    "【发球与接发】以稳定的网前小球和底线高远球为主，减少发球失误；接发时优先保证回球到位，不轻易冒险，避免给对手突击机会",
+                    "【战术节奏】以稳定的底线相持为主，多打20拍以上的多拍，消耗对手的体能和耐心；在多拍相持中，突然变线、劈吊网前，打破匀速相持的节奏",
+                    "【技术重点】重点练习底线高远球、平高球的精准度，保证每一拍都能到底线死角；网前搓放、勾对角要贴网，创造突击机会；突击杀球要精准，不追求绝对力量",
+                    "【避坑要点】不要在没有机会的情况下强行进攻，导致失误；不要一直打直线匀速回球，会被对手轻松预判；不要轻易改变稳定的相持节奏，避免自乱阵脚",
+                    "【心理与体能】保持极强的耐心，把每一拍都当成第一拍来打；重点分配好全程体能，避免后半段体能崩盘；关键分优先保证回球不失误，不冒险出手"
+                ]
+            },
+            all_round: {
+                title: "稳守反击：用韧性破均衡",
+                summary: "核心逻辑是用极致的防守稳定性，放大对手的进攻失误，用多拍相持消耗对手，抓住对手的漏洞打精准反击",
+                tags: ["稳守为主", "减少失误", "精准反击", "节奏控制"],
+                points: [
+                    "【发球与接发】发球以稳定为主，网前小球结合高远球，不给对手抢攻机会；接发时优先保证回球到位，不轻易冒险变线，避免给对手创造进攻机会",
+                    "【战术节奏】主动把比赛带入多拍相持，用稳定的底线回球和接杀，让对手无法轻易突破你的防守；对手进攻越凶，你的防守越稳，等待对手失误或回球不到位",
+                    "【技术重点】重点练习全场地的防守覆盖，接杀、接吊的稳定性；底线回球必须到位，不给对手突击的机会；反击时优先打空档位置，精准得分而非暴力进攻",
+                    "【避坑要点】不要跟着对手的节奏走，和对手拼全面技术会陷入被动；不要在被动情况下强行变线，导致失误增多；不要轻易进攻，避免暴露进攻短板",
+                    "【心理与体能】保持冷静和稳定，即使被对手得分也不改变稳守反击的核心思路；用极低的失误率给对手施压，让对手越打越急躁，出现更多失误"
+                ]
+            },
+            net_play: {
+                title: "底线牵制：锁死网前手感",
+                summary: "核心逻辑是把球始终打到底线，不让对手靠近网前，用底线相持消耗对手，避开对手的网前优势",
+                tags: ["底线压制", "起高限制", "避免网前缠斗", "多拍消耗"],
+                points: [
+                    "【发球与接发】优先发高远球、平高球到对手底线，接发时果断挑高弧度底线高球，不给对手任何网前处理的机会，从第一拍就把对手压在后场",
+                    "【战术节奏】全程保持底线相持的节奏，只要对手放网就挑高到底线，坚决不和对手在网前搓放缠斗；用多拍底线回球消耗对手的体能和耐心",
+                    "【技术重点】重点练习底线高远球、平高球的精准度，保证回球能到底线死角；网前接吊时优先挑高，不搓网；对手被动回网前时，可推两腰底线，扩大优势",
+                    "【避坑要点】不要轻易放网前小球，会给对手发挥网前手感的机会；不要挑半场高球，避免被对手半场突击；不要和对手拼网前技术，以己之短攻彼之长",
+                    "【心理与体能】保持坚定的底线压制思路，即使网前失误也不改变策略；用持续的底线回球给对手施压，让对手始终在后场被动跑动，无法发挥网前优势"
+                ]
+            },
+            speed: {
+                title: "降速相持：打乱快节奏",
+                summary: "核心逻辑是减慢比赛节奏，用高弧度的回球拉长对手的进攻时间，用多拍相持消耗对手的速度优势，抓住对手的连贯漏洞打反击",
+                tags: ["降节奏", "高弧度回球", "多拍消耗", "限制连贯"],
+                points: [
+                    "【发球与接发】多发高弧度网前小球和底线高远球，减慢球的飞行速度，打乱对手的快节奏启动；接发时优先挑高弧度底线高球，不给对手平抽快挡的突击机会",
+                    "【战术节奏】主动控制比赛节奏，把快节奏的突击战变成慢节奏的多拍相持战；用高弧度的回球拉长对手的移动时间，限制对手的步法和速度优势",
+                    "【技术重点】重点练习高弧度底线高远球，保证回球到位；接杀、接突击时优先挡远网，不给对手上网连贯进攻的机会；反击时多打大角度落点，调动对手大范围跑动",
+                    "【避坑要点】不要跟着对手的快节奏走，会放大对手的速度优势；不要回平快球，给对手连贯突击的机会；不要小角度频繁变线，给对手轻松启动的空间",
+                    "【心理与体能】保持稳定的节奏，即使被对手突击得分也不慌乱；用多拍相持消耗对手的体能，对手的速度优势会随着体能下降而快速减弱"
+                ]
+            }
+        },
+        // 全面型选手对阵全类型对手
+        all_round: {
+            offensive: {
+                title: "攻防切换：以均衡破强攻",
+                summary: "核心逻辑是用全面的技术限制对手的进攻优势，攻防切换自如，用防守消耗对手，用精准进攻抓住空档",
+                tags: ["攻防一体", "节奏控制", "限制进攻", "抓空档反击"],
+                points: [
+                    "【发球与接发】发球多变，网前小球、平快球、偷后场结合，不让对手轻松第一拍进攻；接发时抢网、推压、挑高结合，从第一拍就打乱对手的进攻节奏",
+                    "【战术节奏】快慢结合，对手进攻凶猛时，用高质量防守消耗对手；对手进攻质量下降时，立即切换进攻模式，抓住空档突击；始终掌握比赛的节奏主动权",
+                    "【技术重点】全面发挥攻防均衡的优势，重点练习接杀反击、杀吊结合、四方球拉吊；用精准的落点调动对手，而非纯力量进攻；防守时保证回球到位，不给对手连续进攻的机会",
+                    "【避坑要点】不要和对手一味对攻，会放大对手的进攻优势；不要防守过于保守，给对手连续进攻的空间；不要固定打法，要根据对手的状态随时调整",
+                    "【心理与体能】保持冷静的头脑，随时观察对手的状态变化，灵活调整打法；用多变的节奏给对手施压，让对手始终无法适应你的打法"
+                ]
+            },
+            defensive: {
+                title: "全面压制：用多变撕破防守",
+                summary: "核心逻辑是用全面的技术组合，多变的打法节奏，让防守型对手无法适应，用精准的落点和变速打破对手的防守平衡",
+                tags: ["打法多变", "节奏变速", "落点调动", "全面压制"],
+                points: [
+                    "【发球与接发】发球方式多变，网前、追身、平快、后场结合，不让对手摸清发球规律；接发时搓、勾、推、挑结合，从第一拍就创造主动机会",
+                    "【战术节奏】避免和对手打匀速的多拍相持，采用快慢结合、攻吊结合、长短结合的战术，不断打乱对手的防守节奏；每3-5拍就变一次节奏，让对手无法形成稳定的防守习惯",
+                    "【技术重点】全面发挥技术优势，重点练习四方球精准落点、劈吊劈杀、网前搓勾、防守反击；用大范围的落点调动，让对手始终处于被动跑动中",
+                    "【避坑要点】不要和对手打单一的底线相持，会放大对手的防守优势；不要盲目连续重杀，导致体能消耗过大；不要固定回球线路，给对手轻松预判的机会",
+                    "【心理与体能】保持灵活的思路，随时根据对手的防守调整打法；保持耐心，用多变的战术磨掉对手的防守耐心，不要急于一拍得分"
+                ]
+            },
+            all_round: {
+                title: "全面对决：细节与应变定胜负",
+                summary: "核心逻辑是比拼技术细节的把控、临场应变能力和战术执行能力，找到对手的细微短板，针对性放大优势",
+                tags: ["细节把控", "临场应变", "短板针对", "节奏主动权"],
+                points: [
+                    "【发球与接发】前3球重点试探对手的接发短板，找到其薄弱的发球区域，针对性发球；接发时多变处理，抢网、推压、挑高结合，不给对手固定的预判习惯",
+                    "【战术节奏】开局先试探对手的打法偏好，找到其技术短板（比如反手弱、网前差、后场不到位），针对性制定战术；始终掌握节奏主动权，快慢结合，不让对手适应",
+                    "【技术重点】重点发挥自己的技术特长，同时针对对手的短板做文章；比如对手反手弱，就多打对手反手底线；对手网前差，就多搓网前创造机会",
+                    "【避坑要点】不要和对手拼全面技术，要找到对手的短板集中突破；不要固定打法，要根据对手的调整随时变化；关键分不要保守，要敢于打自己的特长球",
+                    "【心理与体能】保持清醒的头脑，每一分都要总结得失，及时调整战术；关键分保持冷静，优先打自己最有把握的球，不盲目冒险"
+                ]
+            },
+            net_play: {
+                title: "前后压制：限制网前优势",
+                summary: "核心逻辑是用全面的技术，前后场结合压制对手，既可以用底线球限制对手网前，也可以用更全面的网前技术压制对手，不让对手发挥特长",
+                tags: ["前后结合", "底线限制", "网前压制", "节奏多变"],
+                points: [
+                    "【发球与接发】发球结合网前小球和底线高远球，既可以限制对手抢网，也可以试探对手后场能力；接发时搓、勾、挑、推结合，不让对手在网前占据主动",
+                    "【战术节奏】灵活切换打法，对手网前手感好时，就挑高到底线，把对手压在后场；对手后场能力弱时，就主动搓网前，和对手拼网前技术，用全面性压制对手的单一特长",
+                    "【技术重点】重点练习底线高远球的精准度，保证回球到位；网前技术要全面，搓、勾、放、推都要稳定；对手起高球时，坚决下压进攻，扩大优势",
+                    "【避坑要点】不要一味和对手拼网前手感，陷入对手的特长领域；不要挑半场高球，给对手半场突击的机会；不要固定回球模式，给对手预判的空间",
+                    "【心理与体能】保持灵活的思路，根据对手的状态随时调整打法；用全面的技术给对手施压，让对手始终无法发挥自己的网前特长"
+                ]
+            },
+            speed: {
+                title: "节奏掌控：以稳破快",
+                summary: "核心逻辑是用全面的技术掌控比赛节奏，快慢结合，用稳定的回球限制对手的快节奏突击，用多变的落点调动对手，消耗其速度优势",
+                tags: ["节奏掌控", "落点调动", "快慢结合", "限制突击"],
+                points: [
+                    "【发球与接发】发球多变，高弧度网前小球、平快球、底线高远球结合，打乱对手的快节奏启动；接发时抢网、推压、挑高结合，从第一拍就掌握主动权",
+                    "【战术节奏】主动控制比赛节奏，快慢结合，对手快的时候，用高弧度回球减慢节奏；对手慢的时候，用突然的变速突击打破平衡；避免跟着对手的快节奏走",
+                    "【技术重点】全面发挥技术优势，重点练习四方球精准落点、接突击反击、杀吊结合；用大范围的落点调动，让对手始终处于大范围跑动中，消耗其体能和速度优势",
+                    "【避坑要点】不要跟着对手的快节奏打平抽快挡，会放大对手的速度优势；不要回球不到位，给对手突击的机会；不要固定回球线路，给对手轻松预判的空间",
+                    "【心理与体能】保持冷静的头脑，始终掌握节奏的主动权；用多变的打法和落点给对手施压，让对手的速度优势无法发挥"
+                ]
+            }
+        },
+        // 网前型选手对阵全类型对手
+        net_play: {
+            offensive: {
+                title: "控网抢攻：用网前限制强攻",
+                summary: "核心逻辑是用极致的网前技术创造进攻机会，把比赛控制在网前和中半场，不让对手在后场舒服地发动重杀",
+                tags: ["控网抢攻", "网前压制", "限制后场", "快攻快打"],
+                points: [
+                    "【发球与接发】优先发贴网小球，结合追身平快球，不让对手第一拍就退到底线进攻；接发时主动抢搓、放网，从第一拍就占据网前主动，迫使对手起高球",
+                    "【战术节奏】全程加快网前节奏，只要有机会就抢网、搓网，迫使对手被动起高球；对手起高球后，用快速的点杀、劈杀进攻，进攻后立即上网封网，继续控网，不给对手防守反击的机会",
+                    "【技术重点】重点练习网前搓放、勾对角、扑球技术，保证网前回球贴网精准；进攻优先点杀、劈杀，保证进攻后的上网连贯；接杀时多挡网前，继续保持网前主动权",
+                    "【避坑要点】不要轻易挑高到底线，给对手舒服的重杀机会；不要和对手拼后场重杀，陷入对手的特长领域；网前回球不要太高，避免被对手扑网",
+                    "【心理与体能】保持网前的侵略性，即使网前失误也不改变控网的核心思路；用快速的网前节奏给对手施压，让对手始终无法退到底线舒服地进攻"
+                ]
+            },
+            defensive: {
+                title: "网前磨控：用细腻创造机会",
+                summary: "核心逻辑是用极致的网前技术，不断给对手制造网前压力，迫使对手回球失误或被动起高球，用精准的突击打破对手的防守",
+                tags: ["网前磨控", "搓放勾对角", "控网突击", "耐心创造机会"],
+                points: [
+                    "【发球与接发】多发贴网小球，结合网前勾对角发球，打乱对手的接发节奏；接发时主动抢搓、放网，从第一拍就占据网前主动，迫使对手起高球",
+                    "【战术节奏】以网前相持为主，多搓网、勾对角，用细腻的网前技术不断给对手施压，等待对手回球失误或被动起高球；对手起高球后，用精准的点杀、劈杀进攻，避免盲目重杀",
+                    "【技术重点】重点练习网前搓放、勾对角技术，保证回球贴网精准；突击杀球优先杀落点，杀边线、追身、两腰位置；进攻后立即上网封网，继续控网，保持主动权",
+                    "【避坑要点】不要轻易挑高到底线，和对手打多拍底线相持，陷入对手的特长领域；不要盲目重杀，导致体能消耗过大；网前回球不要犹豫，避免被动",
+                    "【心理与体能】保持网前的耐心，即使多拍网前相持也不急躁；用细腻的网前技术给对手施压，磨掉对手的耐心，迫使对手出现失误"
+                ]
+            },
+            all_round: {
+                title: "特长压制：用网前破均衡",
+                summary: "核心逻辑是把比赛牢牢控制在网前，用自己的极致网前特长，压制对手的全面均衡优势，不让对手发挥全面的技术能力",
+                tags: ["网前压制", "特长放大", "控网抢攻", "限制全面技术"],
+                points: [
+                    "【发球与接发】优先发贴网小球，结合平快球，不让对手第一拍就全面展开技术；接发时主动抢搓、放网，从第一拍就占据网前主动，把比赛带入自己擅长的网前节奏",
+                    "【战术节奏】全程保持网前为主的节奏，只要有机会就抢网、搓网，迫使对手被动起高球；避免和对手打底线多拍相持，不让对手发挥全面的攻防优势",
+                    "【技术重点】极致发挥网前技术优势，重点练习搓放、勾对角、扑球、推腰技术；对手起高球后，用快速的点杀、劈杀进攻，进攻后立即上网封网，继续控网",
+                    "【避坑要点】不要和对手打四平八稳的拉吊相持，会放大对手的全面优势；不要轻易挑高到底线，给对手攻防切换的机会；网前回球不要太高，避免被对手扑网",
+                    "【心理与体能】保持坚定的控网思路，即使失误也不改变核心打法；用极致的网前技术给对手施压，让对手始终无法发挥自己的全面技术优势"
+                ]
+            },
+            net_play: {
+                title: "网前对决：细腻度定胜负",
+                summary: "核心逻辑是比拼网前技术的细腻度、稳定性和预判能力，谁能在网前占据主动，谁就能掌握比赛的主动权",
+                tags: ["网前对决", "细腻度比拼", "预判抢网", "失误控制"],
+                points: [
+                    "【发球与接发】以贴网小球为主，结合勾对角发球，试探对手的网前短板；接发时优先抢搓贴网球，不给对手扑网的机会，从第一拍就比拼网前手感",
+                    "【战术节奏】全程保持网前相持的节奏，多搓网、勾对角，用更细腻的网前技术给对手施压；抓住对手网前回球过高的机会，果断扑网进攻；对手起高球后，用精准的突击得分",
+                    "【技术重点】重点练习网前搓放、勾对角的精准度，保证回球贴网；提升网前预判能力，提前启动抢网；扑球要精准，避免失误；突击杀球要保证落点精准",
+                    "【避坑要点】不要轻易挑高到底线，放弃网前主动权；网前回球不要犹豫，避免被动；不要盲目扑球，导致失误增多",
+                    "【心理与体能】保持冷静和耐心，网前对决比的就是谁更稳、更细；即使网前失误也不慌乱，保持手感，下一拍继续做好网前控制"
+                ]
+            },
+            speed: {
+                title: "网前锁节奏：用细腻破速度",
+                summary: "核心逻辑是用贴网的小球减慢比赛节奏，把比赛控制在网前，限制对手的快速步法和突击优势，不让对手发挥速度特长",
+                tags: ["网前控节奏", "贴网限制", "减慢速度", "控网抢攻"],
+                points: [
+                    "【发球与接发】优先发高弧度贴网小球，减慢球的飞行速度，打乱对手的快节奏启动；接发时主动抢搓、放网，从第一拍就把比赛控制在网前，不给对手平抽快挡的机会",
+                    "【战术节奏】主动减慢比赛节奏，用贴网的网前回球，让对手无法快速启动突击；避免和对手打快速平抽挡和底线拉吊，不让对手发挥速度和步法优势",
+                    "【技术重点】重点练习网前搓放、勾对角的精准度，保证回球贴网；提升网前预判能力，提前启动抢网；对手起高球后，用快速的点杀、劈杀进攻，进攻后立即上网封网，继续控网",
+                    "【避坑要点】不要跟着对手的快节奏打平抽快挡，会放大对手的速度优势；不要轻易挑高到底线，给对手突击的机会；网前回球不要太高，避免被对手扑网",
+                    "【心理与体能】保持坚定的控网思路，即使被对手突击得分也不改变打法；用细腻的网前技术给对手施压，让对手始终无法发挥自己的速度优势"
+                ]
+            }
+        },
+        // 速度型选手对阵全类型对手
+        speed: {
+            offensive: {
+                title: "快攻破重杀：用速度打乱进攻",
+                summary: "核心逻辑是用极致的速度和连贯，打乱对手的进攻节奏，用快速的落点调动让对手无法舒服地起跳重杀，用突击进攻抓住对手的空档",
+                tags: ["速度压制", "快速调动", "连贯突击", "打乱进攻节奏"],
+                points: [
+                    "【发球与接发】多发平快球、网前小球，结合偷后场平高球，加快发球节奏，不让对手从容退到底线准备进攻；接发时主动推压、抢网，从第一拍就加快节奏，掌握主动",
+                    "【战术节奏】全程保持快节奏，用快速的四方球拉吊，大范围调动对手，让对手始终处于被动跑动中，无法舒服地起跳重杀；多打变速突击，拉吊中突然加速杀球，打乱对手的防守节奏",
+                    "【技术重点】重点练习快速步法、四方球精准落点、连贯突击杀球；平抽挡时主动加快速度，压下去掌握主动；接杀时多挡网前、抽对角，快速从防守转为进攻",
+                    "【避坑要点】不要和对手比拼一拍重杀的威力，陷入对手的特长领域；不要回球不到位，给对手半场重杀的机会；不要放慢节奏，给对手准备进攻的时间",
+                    "【心理与体能】保持快节奏的侵略性，即使被对手重杀得分也不放慢节奏；用持续的快速跑动和突击给对手施压，让对手始终无法从容进攻"
+                ]
+            },
+            defensive: {
+                title: "变速突击：用速度撕破防守",
+                summary: "核心逻辑是用快速的落点调动和不断的变速突击，打乱对手的防守节奏，用多拍快速跑动消耗对手的体能，抓住对手的防守漏洞得分",
+                tags: ["快速调动", "变速突击", "多拍消耗", "连贯进攻"],
+                points: [
+                    "【发球与接发】发球节奏多变，平快球、网前小球、追身球结合，不让对手形成稳定的接发习惯；接发时主动推压、抢网、勾对角，从第一拍就创造主动机会",
+                    "【战术节奏】用快速的四方球拉吊，大范围调动对手，不断变线，让对手始终处于跑动中；匀速拉吊中突然变速突击，用快速的点杀、劈杀打破对手的防守节奏，避免和对手打匀速多拍相持",
+                    "【技术重点】重点练习快速步法、四方球精准落点、连贯突击杀球、劈吊劈杀；进攻后立即上网封网，保持连贯，不给对手防守反击的机会",
+                    "【避坑要点】不要和对手打匀速的底线相持，会放大对手的防守优势；不要盲目连续重杀，导致体能消耗过大；不要固定回球线路，给对手轻松预判的机会",
+                    "【心理与体能】保持耐心，用不断的变速和调动磨掉对手的防守耐心；合理分配体能，用变速突击代替全程全力跑，避免后半段体能崩盘"
+                ]
+            },
+            all_round: {
+                title: "速度压制：用快节奏破均衡",
+                summary: "核心逻辑是用极致的快节奏，让全面型对手无法从容调整打法，用快速的落点调动和连贯突击，放大对手的应变压力，掌握比赛主动权",
+                tags: ["快节奏压制", "连贯突击", "落点调动", "限制应变"],
+                points: [
+                    "【发球与接发】加快发球节奏，平快球、网前小球、偷后场结合，不让对手从容准备接发；接发时主动抢网、推压，从第一拍就加快节奏，掌握主动",
+                    "【战术节奏】全程保持快节奏，用快速的四方球拉吊，大范围调动对手，不断变线变速，不让对手形成稳定的打法习惯；避免和对手打四平八稳的相持，用快节奏打乱对手的全面适配性",
+                    "【技术重点】重点练习快速步法、连贯突击、平抽快挡；用快速的回球压缩对手的反应时间，让对手无法从容调整打法；突击杀球要快、准，保证进攻后的上网连贯",
+                    "【避坑要点】不要和对手打匀速的多拍相持，会放大对手的全面优势；不要放慢节奏，给对手调整打法的时间；不要固定回球线路，给对手预判的机会",
+                    "【心理与体能】保持快节奏的主动权，即使失误也不放慢节奏；用持续的快节奏给对手施压，让对手始终无法适应你的打法，出现更多失误"
+                ]
+            },
+            net_play: {
+                title: "底线快拉：用速度破网前",
+                summary: "核心逻辑是用快速的平高球、底线拉吊，把对手压在后场，不让对手靠近网前发挥手感，用快速的突击和连贯，限制对手的网前优势",
+                tags: ["底线快拉", "平高球压制", "快速突击", "限制网前"],
+                points: [
+                    "【发球与接发】优先发平快球、平高球到对手底线，加快球的飞行速度，不让对手有时间上网抢网；接发时主动推底线、挑平高球，从第一拍就把对手压在后场",
+                    "【战术节奏】全程保持快节奏，用快速的平高球、底线拉吊，把对手牢牢压在后场；避免和对手在网前搓放缠斗，不让对手发挥网前手感；对手被动回网前时，快速上网抢推、扑压，继续保持主动",
+                    "【技术重点】重点练习平高球的精准度和速度，保证回球快、到位；快速步法、上网连贯突击；网前接吊时优先推底线、挑平高球，不给对手搓网的机会",
+                    "【避坑要点】不要轻易放网前小球，给对手发挥网前手感的机会；不要挑高弧度高远球，给对手上网的时间；不要和对手拼网前技术，陷入对手的特长领域",
+                    "【心理与体能】保持坚定的底线快拉思路，即使网前失误也不改变打法；用快速的回球和突击给对手施压，让对手始终在后场被动跑动，无法发挥网前优势"
+                ]
+            },
+            speed: {
+                title: "速度对决：连贯与预判定胜负",
+                summary: "核心逻辑是比拼步法速度、回球连贯度和预判能力，谁能更快一步启动，谁的回球更连贯，谁就能掌握比赛的主动权",
+                tags: ["速度对决", "连贯比拼", "预判启动", "落点精准"],
+                points: [
+                    "【发球与接发】发球节奏多变，平快球、网前小球、偷后场结合，打乱对手的启动节奏；接发时主动抢网、推压，从第一拍就加快节奏，抢占主动",
+                    "【战术节奏】全程保持高强度快节奏，用快速的四方球拉吊，大范围调动对手，不断变线变速；比对手多一拍连贯，就能抓住进攻机会；避免匀速回球，给对手预判启动的时间",
+                    "【技术重点】重点练习快速步法、提前预判启动、连贯突击杀球、平抽快挡；回球优先打落点，用大角度调动限制对手的步法优势；进攻后立即上网封网，保持连贯",
+                    "【避坑要点】不要回球不到位，给对手突击的机会；不要固定回球线路，给对手轻松预判的空间；不要盲目发力，导致回球失误增多",
+                    "【心理与体能】保持高度集中的注意力，提前预判对手的回球线路；合理分配体能，快节奏对决体能消耗极大，关键分保持稳定，不盲目冒险"
+                ]
+            }
+        }
+    };
+
+    // 全局变量存储当前生成的策略
+    let currentStrategy = null;
+    let currentSelfStyle = '';
+    let currentOppStyle = '';
+
+    // 生成对战策略
+    function generateStrategy() {
+        const selfStyle = document.getElementById('selfStyle').value;
+        const oppStyle = document.getElementById('opponentStyle').value;
+        const resultArea = document.getElementById('resultArea');
+        const chatSection = document.getElementById('chatSection');
+
+        // 校验选择
+        if (!selfStyle || !oppStyle) {
+            alert("请先完整选择你和对手的打法风格！");
+            return;
+        }
+
+        // 存储当前选择
+        currentSelfStyle = selfStyle;
+        currentOppStyle = oppStyle;
+
+        // 获取策略数据
+        const selfKey = selfStyle.replace('-', '_');
+        const oppKey = oppStyle.replace('-', '_');
+        currentStrategy = fullStrategies[selfKey][oppKey];
+
+        // 构建策略HTML
+        let tagsHtml = '';
+        currentStrategy.tags.forEach(tag => {
+            tagsHtml += `<span class="tag">${tag}</span>`;
+        });
+
+        let pointsHtml = '';
+        currentStrategy.points.forEach(point => {
+            pointsHtml += `<li>${point}</li>`;
+        });
+
+        let resultHtml = `
+            <div class="strategy-card">
+                <div class="tag-group">${tagsHtml}</div>
+                <div class="strategy-title">${currentStrategy.title}</div>
+                <div class="strategy-summary">${currentStrategy.summary}</div>
+                <ul class="strategy-list">${pointsHtml}</ul>
+            </div>
+        `;
+
+        // 渲染结果
+        resultArea.innerHTML = resultHtml;
+        resultArea.style.display = 'block';
+        chatSection.style.display = 'block';
+
+        // 自动生成接续Prompt
+        generatePrompt();
+
+        // 滚动到结果区域
+        resultArea.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // 生成接续对话Prompt
+    function generatePrompt() {
+        if (!currentStrategy || !currentSelfStyle || !currentOppStyle) return;
+
+        const customQuestion = document.getElementById('customQuestion').value.trim();
+        const selfStyleName = styleNameMap[currentSelfStyle];
+        const oppStyleName = styleNameMap[currentOppStyle];
+
+        // 基础Prompt
+        let basePrompt = `
+我是羽毛球${selfStyleName}选手，即将对阵${oppStyleName}打法的对手，以下是生成的对战策略：
+${currentStrategy.title}
+${currentStrategy.summary}
+${currentStrategy.points.join('\n')}
+        `.trim();
+
+        // 追加自定义问题
+        if (customQuestion) {
+            basePrompt += `\n\n请你针对以上对阵情况和策略，详细解答以下问题：${customQuestion}`;
+        } else {
+            basePrompt += `\n\n请你基于以上对阵情况，给我补充更细节的战术执行要点、日常针对性训练方案、关键分处理技巧，以及需要规避的常见错误。`;
+        }
+
+        // 渲染到页面
+        document.getElementById('promptContent').innerText = basePrompt;
+    }
+
+    // 一键复制Prompt
+    function copyPrompt() {
+        const promptContent = document.getElementById('promptContent').innerText;
+        const copyTip = document.getElementById('copyTip');
+
+        navigator.clipboard.writeText(promptContent).then(() => {
+            // 显示复制成功提示
+            copyTip.style.display = 'block';
+            setTimeout(() => {
+                copyTip.style.display = 'none';
+            }, 2000);
+        }).catch(err => {
+            alert('复制失败，请手动复制内容！');
+            console.error('复制失败：', err);
+        });
+    }
+
+    // 新窗口打开豆包
+    function openDoubao() {
+        window.open('https://www.doubao.com/chat/', '_blank');
+    }
+
+    // 重置所有选项
+    function resetAll() {
+        document.getElementById('selfStyle').selectedIndex = 0;
+        document.getElementById('opponentStyle').selectedIndex = 0;
+        document.getElementById('customQuestion').value = '';
+        document.getElementById('resultArea').style.display = 'none';
+        document.getElementById('chatSection').style.display = 'none';
+        currentStrategy = null;
+        currentSelfStyle = '';
+        currentOppStyle = '';
+    }
+
+    // 自定义提问输入时自动更新Prompt
+    document.getElementById('customQuestion').addEventListener('input', generatePrompt);
+</script>
+</body>
+</html>
